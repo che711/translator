@@ -37,5 +37,5 @@ def extract_subtitles_from_mp4(mp4_file, output_dir="."):
         subprocess.run(cmd_extract)
 
 # Пример использования
-extract_subtitles_from_mp4("../../Desktop/Fallout.S01.720p.WEB-DL.H.264-RGzsRutracker/Fallout.S01E02.The.Target.720p.WEB-DL.H.264-RGzsRutracker.mkv", output_dir="subtitles")
+extract_subtitles_from_mp4("/home/andrew/Desktop/Lilo.i.Stich.2025.BDRip.AVC/Lilo.i.Stich.2025.BDRip.AVC.mkv", output_dir="subtitles")
 
