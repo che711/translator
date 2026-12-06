@@ -1,9 +1,7 @@
-beautifulsoup4==4.13.4
-certifi==2025.6.15
-charset-normalizer==3.4.2
-deep-translator==1.11.4
-idna==3.10
-requests==2.32.4
-soupsieve==2.7
-typing_extensions==4.14.0
-urllib3==2.5.0
+# CPU-сборка torch (нужна Argos Translate); без неё pip скачает CUDA-версию на несколько ГБ
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+
+deepl==2.0.0
+argostranslate==1.11.0
+python-dotenv==1.2.4

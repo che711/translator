@@ -14,7 +14,7 @@ The pipeline has two steps:
 Uses `ffprobe` to detect subtitle tracks inside an `.mkv` or `.mp4` file, then extracts each track as a separate `.srt` file via `ffmpeg`.
 
 **Step 2 — Translate subtitles and collect vocabulary** (`text_from_subtitle.py`)  
-Reads the `.srt` file, translates each line from English to Russian using Google Translate, and saves the bilingual dialogue to `dialogue.txt`. Then extracts all unique words, sorts them alphabetically, translates each one, and saves two files: `unique_words.txt` and `translated_words.txt`.
+Reads the `.srt` file, translates each line from English to Russian (DeepL API Free, with automatic fallback to offline Argos Translate when the DeepL quota runs out), and saves the bilingual dialogue to `dialogue.txt`. Then extracts all unique words from the original English subtitles (skipping numbers, single letters and fragments like `10th`; possessive `'s` is removed, contractions like `don't` are kept), sorts them alphabetically, translates each one, and saves them to `translated_words.txt`.
 
 ---
 
@@ -24,7 +24,6 @@ Reads the `.srt` file, translates each line from English to Russian using Google
 |---|---|
 | `subtitles/subtitle_N_lang.srt` | Extracted subtitle tracks |
 | `dialogue.txt` | Original lines + Russian translation |
-| `unique_words.txt` | Sorted list of unique words from the subtitles |
 | `translated_words.txt` | Word-by-word EN → RU dictionary |
 
 ---
@@ -39,7 +38,32 @@ Reads the `.srt` file, translates each line from English to Russian using Google
 pip install -r requirements.txt
 ```
 
-The main dependency is [`deep-translator`](https://github.com/nidhaloff/deep-translator), which wraps Google Translate.
+`requirements.txt` pulls the CPU-only build of PyTorch (needed by Argos Translate) to avoid a multi-GB CUDA download.
+
+---
+
+## Translation backends
+
+| Backend | When it is used | Limits |
+|---|---|---|
+| [DeepL API Free](https://www.deepl.com/pro-api) | Default, if `DEEPL_AUTH_KEY` is set | 500,000 characters / month (one movie ≈ 50,000) |
+| [Argos Translate](https://github.com/argosopentech/argos-translate) | DeepL quota exhausted, or no key configured | None — runs offline; the EN→RU model (~100 MB) is downloaded automatically on first use |
+
+The switch happens automatically: if DeepL reports the quota is exceeded, the remaining text is translated with Argos.
+
+### Getting a DeepL API key
+
+1. Sign up for **DeepL API Free** at https://www.deepl.com/pro-api (choose the *Free* plan — a card is required for identity verification, but you are not charged).
+2. Open **Account → API Keys** (https://www.deepl.com/your-account/keys) and copy the key. Free-plan keys end with `:fx`.
+3. Put the key into a `.env` file in the project root (it is git-ignored):
+
+```bash
+cp .env.example .env
+# then edit .env:
+DEEPL_AUTH_KEY=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx
+```
+
+Without a key the script still works, using Argos Translate only.
 
 ---
 
@@ -66,8 +90,9 @@ Subtitle files will appear in the `subtitles/` folder.
 Edit the path to the extracted `.srt` file in `text_from_subtitle.py`:
 
 ```python
-extract_subtitle_text_with_translation("./subtitles/subtitle_3_und.srt", "./dialogue.txt")
-extract_unique_words("./dialogue.txt", "./unique_words.txt", "./translated_words.txt")
+srt_path = "./subtitles/subtitle_3_und.srt"
+extract_subtitle_text_with_translation(srt_path, "./dialogue.txt")
+extract_unique_words(srt_path, "./translated_words.txt")
 ```
 
 Then run:
