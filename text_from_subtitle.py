@@ -72,4 +72,3 @@ def extract_unique_words(input_path, output_path_words, output_path_translated):
 
 extract_subtitle_text_with_translation("./subtitles/subtitle_1_und.srt", "./dialogue.txt")
 extract_unique_words("./dialogue.txt", "./unique_words.txt", "./translated_words.txt")
-
