@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "translator"
+version = "0.2.0"
+description = "Learn English through movies: subtitles → bilingual dialogue + vocabulary list"
+readme = "README.md"
+license = "GPL-3.0-only"
+requires-python = ">=3.10"
+dependencies = [
+    "deepl>=1.21",
+    "argostranslate>=1.9",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+translator = "translator.__main__:main"
+
+[tool.setuptools]
+packages = ["translator"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

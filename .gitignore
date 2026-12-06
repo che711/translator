@@ -192,3 +192,7 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+# Translator: результаты по фильмам и кэш переводов — локальные данные
+output/
+translations_cache.json
+translations_cache.json.tmp
